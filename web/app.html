@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HostelOps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><span class="logo-mark" id="logoMark"></span> HostelOps</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <div class="me">
+        <div class="avatar" id="meAvatar"></div>
+        <div class="who"><b id="meName"></b><span id="meSub"></span></div>
+      </div>
+      <button class="logout" id="logoutBtn"></button>
+      <div class="storage-tag" id="storageTag"></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"></button>
+      <div class="crumb" id="crumb"></div>
+      <div class="spacer"></div>
+      <label class="search" id="topSearch">
+        <span id="searchIcon"></span>
+        <input id="searchInput" placeholder="Search complaints, rooms...">
+      </label>
+      <div style="position:relative">
+        <button class="icon-btn" id="bellBtn" aria-label="Notifications"></button>
+        <div class="dropdown hidden" id="notifBox"></div>
+      </div>
+      <div class="avatar" id="topAvatar" title=""></div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

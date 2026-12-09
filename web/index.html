@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HostelOps - Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth">
+  <section class="auth-brand">
+    <div class="logo"><span class="logo-mark" id="logoMark"></span> HostelOps</div>
+    <div>
+      <h1>One place for every hostel request.</h1>
+      <p>Raise complaints with your room number, track them until they are fixed, book laundry slots and
+        get water and power outage alerts. No more WhatsApp follow-ups.</p>
+      <ul class="feature-list" id="features"></ul>
+    </div>
+    <p class="small" style="opacity:.6">Core Java &middot; JDBC &middot; MySQL &middot; Swing &middot; HTML/CSS/JS</p>
+  </section>
+
+  <section class="auth-form">
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="muted" style="margin:0">Log in as a student, warden or maintenance staff.</p>
+
+      <div class="tabs">
+        <button type="button" class="active" data-tab="login">Log in</button>
+        <button type="button" data-tab="register">New student</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-error hidden"></div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" placeholder="you@hostel.edu" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" placeholder="Your password" required autocomplete="current-password">
+        </div>
+        <button class="btn block" type="submit">Log in</button>
+
+        <div class="demo-box">
+          <h4>Demo accounts (password: password123)</h4>
+          <div class="demo-chips">
+            <button type="button" class="demo-chip" data-email="student@hostel.edu">Student</button>
+            <button type="button" class="demo-chip" data-email="warden@hostel.edu">Warden</button>
+            <button type="button" class="demo-chip" data-email="raju@hostel.edu">Plumber</button>
+            <button type="button" class="demo-chip" data-email="suresh@hostel.edu">Electrician</button>
+          </div>
+        </div>
+      </form>
+
+      <form id="registerForm" class="hidden" novalidate>
+        <div class="form-error hidden"></div>
+        <div class="field">
+          <label>Full name</label>
+          <input class="input" name="name" data-field="name" required minlength="3" placeholder="e.g. Priya Sharma">
+        </div>
+        <div class="field">
+          <label>College email</label>
+          <input class="input" name="email" data-field="email" type="email" required placeholder="you@bmsce.ac.in">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Room no.</label>
+            <input class="input" name="roomNo" data-field="room number" required placeholder="A-204">
+          </div>
+          <div class="field">
+            <label>Block</label>
+            <select class="input" name="block" data-field="block">
+              <option>A</option><option>B</option><option>C</option><option>D</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Mobile number</label>
+          <input class="input" name="phone" data-field="phone" required maxlength="10" placeholder="10-digit number">
+        </div>
+        <div class="field">
+          <label>Password (min 6 characters)</label>
+          <input class="input" name="password" data-field="password" type="password" required minlength="6">
+        </div>
+        <button class="btn block" type="submit">Create account</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+  document.getElementById('logoMark').innerHTML = icon('building');
+  const features = [
+    ['wrench', 'Complaints with priority, assignment and auto-escalation'],
+    ['shirt', 'Weekly laundry slot booking with pickup & delivery'],
+    ['megaphone', 'Water and power outage announcements'],
+    ['chart', 'Warden dashboard with live reports'],
+  ];
+  document.getElementById('features').innerHTML =
+    features.map(([i, t]) => `<li><span class="dot">${icon(i)}</span>${esc(t)}</li>`).join('');
+
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+
+  // already logged in? go straight to the app
+  api('/me').then(() => location.href = '/app.html').catch(() => {});
+
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+    loginForm.classList.toggle('hidden', b.dataset.tab !== 'login');
+    registerForm.classList.toggle('hidden', b.dataset.tab !== 'register');
+  }));
+
+  document.querySelectorAll('.demo-chip').forEach(c => c.addEventListener('click', () => {
+    loginForm.email.value = c.dataset.email;
+    loginForm.password.value = 'password123';
+    loginForm.requestSubmit();
+  }));
+
+  loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearFormError(loginForm);
+    const btn = loginForm.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+      await api('/login', formData(loginForm));
+      location.href = '/app.html';
+    } catch (err) {
+      showFormError(loginForm, err);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  registerForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearFormError(registerForm);
+    const data = formData(registerForm);
+    // quick checks in the browser; the Java Validator checks everything again
+    if (!/^[6-9]\d{9}$/.test(data.phone)) {
+      return showFormError(registerForm, new ApiError('Enter a valid 10-digit mobile number', 'phone'));
+    }
+    try {
+      await api('/register', data);
+      await api('/login', { email: data.email, password: data.password });
+      location.href = '/app.html';
+    } catch (err) {
+      showFormError(registerForm, err);
+    }
+  });
+</script>
+</body>
+</html>
