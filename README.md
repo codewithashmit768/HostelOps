@@ -208,7 +208,7 @@ machine at the same moment.
 
 ---
 
-## 8. Demo script (about 5 minutes)
+## 8. Demo script (about 10 minutes)
 
 1. Log in as the **student** and raise a complaint (pick a category and priority). Show the validation message for a short title.
 2. Switch to the **Swing console** and click Refresh: the complaint appears. Open the Priority queue tab and point out the PriorityQueue order.
